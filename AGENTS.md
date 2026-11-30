@@ -155,7 +155,7 @@ bun run deploy       # compila y despliega
 
 ### 8.3 Billing
 
-- Polar es el MoR; facturación en USD. Webhook pendiente.
+- Polar es el MoR; facturación en USD. Checkout, portal y webhooks de suscripción ya implementados.
 - Pro: estadísticas mensuales avanzadas + récords all-time.
 - Webhooks idempotentes; `subscriptions` solo se escribe desde servidor.
 
@@ -180,8 +180,14 @@ bun run deploy       # compila y despliega
 
 ## 10. CI/CD
 
-- **GitHub Actions:** ejecuta Biome, tipos y tests.
-- Build y deploy automáticos solo desde `main`.
+- **Disparadores:** `push` a `main`/`develop` y `workflow_dispatch`; `concurrency` con cancelación de ejecuciones previas.
+- **Jobs (`.github/workflows/ci-cd.yml`):**
+  1. `lint` — Biome CI (`bunx biome ci .`).
+  2. `typecheck` — `bun run typecheck`.
+  3. `test` — tests unitarios (`bun run test:unit`).
+  4. `integration` — tests de integración (solo en `workflow_dispatch` o `develop`).
+  5. `deploy` — `bunx opennextjs-cloudflare deploy` (Cloudflare Workers), solo en `push` a `main` y con `lint`, `typecheck` y `test` verdes.
+- **Escaneo de secretos:** `gitleaks` (workflow reutilizable `ivndv/.github`).
 
 <!-- BEGIN:nextjs-agent-rules -->
 
