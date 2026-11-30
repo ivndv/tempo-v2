@@ -67,10 +67,7 @@ export function BillingSection({ suscripcion }: BillingSectionProps) {
 			<div className="flex flex-wrap items-start justify-between gap-3">
 				<div>
 					<h2 className="text-sm font-medium text-foreground">{t("title")}</h2>
-					<p className="mt-1 text-sm text-muted">
-						{esPro ? t("pro") : t("free")}
-						{estado && estado !== "active" ? ` · ${t(estado)}` : ""}
-					</p>
+					<p className="mt-1 text-sm text-muted">{esPro ? t("pro") : t("free")}</p>
 				</div>
 
 				{esPro ? (
