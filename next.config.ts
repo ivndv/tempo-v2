@@ -10,6 +10,8 @@ initOpenNextCloudflareForDev();
 const nextConfig: NextConfig = {
 	reactStrictMode: true,
 	experimental: {
+		// Marca esta actualización como de seguridad (fix de Next 16.4.3 → 16.4.6).
+		agentUpgrade: "security",
 		// Reutiliza el payload RSC en el navegador durante 30 s. Sin esto, Next
 		// vuelve al servidor en cada navegación (default: dynamic = 0).
 		staleTimes: {
