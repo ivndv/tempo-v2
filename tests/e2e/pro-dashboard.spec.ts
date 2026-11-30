@@ -7,7 +7,7 @@ test("el dashboard Pro responde a rangos, dispositivos y caché", async ({ page 
 	await page.goto("/app/dashboard?range=30");
 
 	await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
-	await expect(page.getByText("Focus calendar")).toBeVisible();
+	await expect(page.getByRole("heading", { name: "Focus calendar" }).first()).toBeVisible();
 
 	for (const rango of ["7 days", "30 days", "90 days", "1 year", "2 years", "All-time"]) {
 		await expect(page.getByRole("button", { name: rango })).toBeVisible();
@@ -17,7 +17,7 @@ test("el dashboard Pro responde a rangos, dispositivos y caché", async ({ page 
 	await expect(page.getByRole("button", { name: "E2E Mac" })).toBeVisible();
 	await expect(page.getByRole("button", { name: "E2E Linux" })).toBeVisible();
 
-	const calendario = page.locator("section").filter({ hasText: "Focus calendar" });
+	const calendario = page.locator("section").filter({ hasText: "Focus calendar" }).first();
 	const celdas = calendario.locator("[title]");
 	await expect(celdas).toHaveCount(30);
 
