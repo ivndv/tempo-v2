@@ -6,15 +6,14 @@
 
 - **Propósito:** temporizador por bloques con soporte offline real (Dexie + outbox) y sincronización a la nube, con planes Free y Pro validados en servidor.
 - **Dominio en producción:** [https://tempo.liuma.app](https://tempo.liuma.app)
-- **App legacy:** `../tempo` → `tempo.mgdc.site` (no se toca hasta el cutover).
 - **Documentación de arquitectura:** [`docs/diseno-y-arquitectura.md`](docs/diseno-y-arquitectura.md)
 - **Decisiones:** `docs/adr/0001` … `0005`.
+- **Repositorio:** [https://github.com/ivndv/tempo-v2](https://github.com/ivndv/tempo-v2)
 
 ## 2. Antes de tocar código
 
 - **Arquitectura:** lee `docs/diseno-y-arquitectura.md` y el ADR correspondiente al módulo que vas a tocar.
-- **Módulos:** `src/modules/README.md` define la regla de dependencias entre capas.
-- **Next.js 16:** tiene breaking changes. Antes de escribir código, lee la guía en `node_modules/next/dist/docs/` (ver bloque al final).
+- **Modelo de datos:** `docs/MODELO.md` es la fuente de verdad del esquema Supabase.
 
 **CodeGraph** (índice de símbolos del repo): usa `codegraph_explore` (`query`, `maxFiles`, `projectPath`) antes de un grep masivo o de leer varios archivos; devuelve fuente verbatim, rutas de llamada e impacto.
 
@@ -88,34 +87,26 @@ ui/              componentes React del módulo
 
 ## 5. Arquitectura y flujo de datos
 
-### 5.1 Capas y dependencias
+| Dimensión | Valor |
+| :--- | :--- |
+| **Tipo de aplicación** | Full-stack Next.js 16 + Supabase + Dexie (offline-first) |
+| **Arquitectura** | Hexagonal (`domain/application/infrastructure/ui`) |
+| **Modelo de datos** | Dexie (local + outbox) ↔ Supabase Postgres + Polar (billing) |
+| **Renderizado** | SSR/SSG (Next.js) + CSR en la app |
+| **Estado** | Dexie + TanStack Query |
+| **i18n** | `next-intl` (`en` raíz, `es` bajo `/es`) |
+| **Auth** | Supabase Auth (JWT ES256) |
+| **Rate limiting** | Upstash |
+| **Validación** | Zod |
+| **Migraciones** | Supabase CLI (`supabase/migrations/`, `db:reset`) |
 
-```text
-ui / app  →  application  →  domain
-                  ↑
-            infrastructure
-```
-
-- `domain/` no importa Next, React, Supabase, Dexie ni Polar.
-- `application/` depende solo de puertos y dominio.
-- `infrastructure/` implementa los puertos.
-- `app/` y `ui/` componen y llaman casos de uso; **nunca** consultan la base de datos directamente.
-- No crear una capa por cada tabla: solo puertos donde hay una frontera real.
-- El composition root (`src/shared/infrastructure/container.ts`) es el único lugar que conecta adaptadores concretos.
-
-### 5.2 Flujo de datos
+### 5.1 Flujo de datos
 
 - Dexie es la fuente de verdad local para invitados y para usuarios (caché + outbox).
 - UUIDs generados en cliente; upserts idempotentes.
 - Sincronización por outbox y cursores (pull/push) contra Supabase Postgres.
 - Al hacer logout se sincroniza y se limpia o particiona Dexie por usuario.
 - `theme` e idioma pueden quedarse en `localStorage` como valor inmediato.
-
-### 5.3 Autenticación
-
-- Supabase Auth con `@supabase/ssr`; JWT **ES256**.
-- `getClaims()` para verificar el JWT en local; `getUser()` solo si el email debe ser fiable.
-- `profiles.id = auth.users.id`.
 
 ## 6. Variables de entorno
 
